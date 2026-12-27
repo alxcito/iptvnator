@@ -1,30 +1,27 @@
-import legacy from '@vitejs/plugin-legacy';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tvBuildInfo } from './build-info';
 import { createRequire } from 'node:module';
+
 const require = createRequire(import.meta.url);
 const { transformSync: babelTransform } = require('@babel/core') as {
     transformSync(code: string, options: object): { code?: string } | null;
 };
 const unicodePropertyRegex = require('@babel/plugin-transform-unicode-property-regex');
+
 const workspace = process.cwd();
 const buildInfo = tvBuildInfo(workspace);
 const paths = JSON.parse(readFileSync('tsconfig.base.json', 'utf8'))
     .compilerOptions.paths as Record<string, string[]>;
+
 export default defineConfig({
     root: resolve(workspace, 'apps/tv'),
     base: './',
     define: { __TV_BUILD_INFO__: JSON.stringify(buildInfo) },
     plugins: [
         preact({ devToolsEnabled: false }),
-         legacy({
-      targets: ['chrome >= 53'],
-      additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
-    }),
-  ],
         {
             name: 'tv-legacy-unicode-regex',
             apply: 'build',
