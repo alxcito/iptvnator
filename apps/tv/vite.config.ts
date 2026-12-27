@@ -1,3 +1,4 @@
+import legacy from '@vitejs/plugin-legacy';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { resolve } from 'node:path';
@@ -19,6 +20,11 @@ export default defineConfig({
     define: { __TV_BUILD_INFO__: JSON.stringify(buildInfo) },
     plugins: [
         preact({ devToolsEnabled: false }),
+         legacy({
+      targets: ['chrome >= 53'],
+      additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
+    }),
+  ],
         {
             name: 'tv-legacy-unicode-regex',
             apply: 'build',
