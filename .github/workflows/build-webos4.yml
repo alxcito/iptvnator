@@ -1,0 +1,35 @@
+name: Build webOS 4.x IPK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependencias y plugin legacy
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm add -D @vitejs/plugin-legacy terser -w
+
+      - name: Compilar y empaquetar IPK
+        run: pnpm nx run tv:package
+
+      - name: Subir archivo IPK generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: iptvnator-webos4-ipk
+          path: dist/tv-package/*.ipk
